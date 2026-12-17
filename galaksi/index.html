@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050311">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>buat binaaa</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :root {
+    --bg-void: #03020a;
+    --glass-bg: rgba(18, 11, 36, 0.56);
+    --glass-strong: rgba(16, 9, 32, 0.84);
+    --glass-border: rgba(255, 206, 224, 0.2);
+    --rose: #ff9ec4;
+    --rose-warm: #f7b8a8;
+    --gold: #ffe0ad;
+    --lavender: #c9b8ff;
+    --text-main: #fff4f8;
+    --text-dim: rgba(255, 232, 240, 0.72);
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    background: var(--bg-void);
+    color: var(--text-main);
+    font-family: var(--sans);
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #universe-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100%;
+    height: 100dvh;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+    z-index: 1;
+  }
+
+  #universe-canvas:active {
+    cursor: grabbing;
+  }
+
+  /* ===================== TOP HUD ===================== */
+  #top-hud {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 600ms ease, transform 600ms ease;
+  }
+
+  #top-hud.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .hud-badge {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--text-main);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  }
+
+  .hud-badge .spark {
+    color: var(--rose);
+    font-size: 13px;
+  }
+
+  .hud-actions {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hud-icon-btn {
+    appearance: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--text-main);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transition: transform 150ms ease, background 180ms ease, border-color 180ms ease;
+  }
+
+  .hud-icon-btn:active {
+    transform: scale(0.92);
+  }
+
+  .hud-icon-btn.active {
+    background: rgba(255, 158, 196, 0.22);
+    border-color: rgba(255, 158, 196, 0.55);
+    color: #ffe3ee;
+  }
+
+  .hud-icon-btn.heart-btn {
+    color: #ff9ec4;
+    border-color: rgba(255, 158, 196, 0.42);
+    animation: softPulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes softPulse {
+    0%, 100% { box-shadow: 0 0 10px rgba(255, 140, 190, 0.22), 0 8px 24px rgba(0, 0, 0, 0.35); }
+    50% { box-shadow: 0 0 22px rgba(255, 140, 190, 0.55), 0 8px 24px rgba(0, 0, 0, 0.35); }
+  }
+
+  /* ===================== CONSTELLATION PROGRESS PILL ===================== */
+  #star-counter {
+    position: fixed;
+    top: calc(max(12px, env(safe-area-inset-top)) + 48px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-4px);
+    z-index: 18;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(20, 12, 42, 0.62);
+    border: 1px solid rgba(255, 224, 173, 0.28);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    font-size: 12px;
+    color: var(--gold);
+    letter-spacing: 0.02em;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 320ms ease, transform 320ms ease;
+  }
+
+  #star-counter.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ===================== AMBIENT CAPTION ===================== */
+  #ambient-caption {
+    position: fixed;
+    left: 50%;
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 68px);
+    transform: translateX(-50%);
+    z-index: 18;
+    max-width: min(88vw, 360px);
+    text-align: center;
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+    color: rgba(255, 236, 244, 0.78);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 550ms ease;
+  }
+
+  #ambient-caption.visible {
+    opacity: 1;
+  }
+
+  /* ===================== BOTTOM MODE DOCK ===================== */
+  #mode-dock {
+    position: fixed;
+    left: 50%;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(10px);
+    z-index: 22;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 999px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 600ms ease, transform 600ms ease;
+  }
+
+  #mode-dock.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .mode-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 200ms ease, color 200ms ease, border-color 200ms ease, transform 140ms ease, box-shadow 200ms ease;
+  }
+
+  .mode-btn:active {
+    transform: scale(0.94);
+  }
+
+  .mode-btn.active {
+    background: linear-gradient(135deg, rgba(255, 160, 198, 0.28), rgba(255, 212, 168, 0.22));
+    border-color: rgba(255, 194, 218, 0.5);
+    color: #fff6fa;
+    box-shadow: 0 0 18px rgba(255, 150, 196, 0.28);
+  }
+
+  /* ===================== OPENING INTRO OVERLAY ===================== */
+  #intro-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at center, rgba(16, 8, 36, 0.34) 0%, rgba(3, 2, 10, 0.64) 100%);
+    transition: opacity 720ms ease, visibility 720ms ease;
+  }
+
+  #intro-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .intro-card {
+    width: min(88vw, 330px);
+    padding: 28px 24px 26px;
+    border-radius: 28px;
+    background: rgba(18, 10, 38, 0.58);
+    border: 1px solid rgba(255, 208, 226, 0.24);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(255, 148, 196, 0.14);
+  }
+
+  .intro-pill {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255, 174, 208, 0.14);
+    border: 1px solid rgba(255, 174, 208, 0.32);
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    color: var(--rose);
+    margin-bottom: 14px;
+  }
+
+  .intro-title {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #fff5f8 0%, #ffc4dc 55%, #ffe0b5 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 8px;
+  }
+
+  .intro-sub {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+
+  .intro-audio-note {
+    font-size: 11.5px;
+    color: rgba(255, 226, 190, 0.72);
+    margin-bottom: 22px;
+  }
+
+  #btn-open {
+    appearance: none;
+    width: 100%;
+    height: 48px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ff9ec4 0%, #f9c29f 100%);
+    color: #210d24;
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(255, 152, 196, 0.42);
+    transition: transform 160ms ease, filter 160ms ease;
+  }
+
+  #btn-open:active {
+    transform: scale(0.96);
+    filter: brightness(0.95);
+  }
+
+  /* ===================== FLOATING MESSAGE & FINALE CARDS ===================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(4, 2, 14, 0.42);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 280ms ease;
+  }
+
+  .modal-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .glass-card {
+    width: min(88vw, 350px);
+    padding: 22px 22px 20px;
+    border-radius: 26px;
+    background: var(--glass-strong);
+    border: 1px solid rgba(255, 210, 228, 0.28);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    text-align: center;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62), 0 0 36px rgba(255, 158, 196, 0.16);
+    transform: translateY(14px) scale(0.97);
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .modal-backdrop.open .glass-card {
+    transform: translateY(0) scale(1);
+  }
+
+  .card-tag {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(255, 214, 168, 0.14);
+    border: 1px solid rgba(255, 214, 168, 0.32);
+    font-size: 11px;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+
+  .card-msg {
+    font-size: 16px;
+    line-height: 1.55;
+    color: #fff5f9;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+
+  .card-sign {
+    font-size: 12.5px;
+    color: var(--rose);
+    margin-bottom: 18px;
+  }
+
+  .card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .card-btn {
+    appearance: none;
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 999px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid rgba(255, 208, 226, 0.28);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+    transition: transform 140ms ease, background 180ms ease;
+  }
+
+  .card-btn:active {
+    transform: scale(0.95);
+  }
+
+  .card-btn.primary {
+    border: none;
+    background: linear-gradient(135deg, #ff9ec4 0%, #f9c29f 100%);
+    color: #210d24;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="universe-canvas" aria-label="semesta kecil buat bina"></canvas>
+
+<!-- Top Minimal HUD -->
+<header id="top-hud">
+  <div class="hud-badge">
+    <span class="spark">✦</span>
+    <span>buat bina</span>
+  </div>
+  <div class="hud-actions">
+    <button class="hud-icon-btn" id="btn-music" type="button" title="suara" aria-label="nyalakan atau matikan suara">
+      <svg id="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+        <path d="M9 18V5l12-2v13"/>
+        <circle cx="6" cy="18" r="3"/>
+        <circle cx="18" cy="16" r="3"/>
+      </svg>
+      <svg id="icon-sound-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"/>
+        <circle cx="6" cy="18" r="3"/>
+        <circle cx="18" cy="16" r="3"/>
+        <line x1="3" y1="3" x2="21" y2="21"/>
+      </svg>
+    </button>
+    <button class="hud-icon-btn heart-btn" id="btn-finale" type="button" title="spesial buat bina" aria-label="buka kejutan spesial">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- Constellation Progress Counter -->
+<div id="star-counter">0/8 bintang kebuka</div>
+
+<!-- Rotating Ambient Caption -->
+<div id="ambient-caption">geser layarnya buat muterin galaksinya yaa</div>
+
+<!-- Bottom 4-Mode Switcher Dock -->
+<nav id="mode-dock" aria-label="pilih tampilan">
+  <button class="mode-btn active" data-mode="galaksi" type="button">galaksi</button>
+  <button class="mode-btn" data-mode="love" type="button">love</button>
+  <button class="mode-btn" data-mode="bina" type="button">bina</button>
+  <button class="mode-btn" data-mode="bintang" type="button">bintang</button>
+</nav>
+
+<!-- Opening Intro Overlay -->
+<div id="intro-overlay">
+  <div class="intro-card">
+    <div class="intro-pill">buat kamuu</div>
+    <h1 class="intro-title">hai binaaa</h1>
+    <p class="intro-sub">iseng bikin semesta kecil buat kamu hehe</p>
+    <p class="intro-audio-note">nyalain suara biar makin enak yaa</p>
+    <button id="btn-open" type="button">buka yaa</button>
+  </div>
+</div>
+
+<!-- Star Memory Message Modal -->
+<div class="modal-backdrop" id="star-modal" role="dialog" aria-modal="true">
+  <div class="glass-card">
+    <div class="card-tag" id="star-modal-tag">bintang 1/8</div>
+    <p class="card-msg" id="star-modal-msg"></p>
+    <div class="card-actions">
+      <button class="card-btn" id="star-btn-close" type="button">tutup</button>
+      <button class="card-btn primary" id="star-btn-next" type="button">baca selanjutnya</button>
+    </div>
+  </div>
+</div>
+
+<!-- Special Finale Modal -->
+<div class="modal-backdrop" id="finale-modal" role="dialog" aria-modal="true">
+  <div class="glass-card">
+    <div class="card-tag">buat binaaa</div>
+    <p class="card-msg">cuma mau bilang sekali lagi... makasih bgt udah bikin hari2 aku jauh lebih seru. aku bneran syang bgt sama kamu binnn, serius ga boong hehe. jaga diri baik2 yaa, jangan begadang terus!</p>
+    <p class="card-sign">— yang paling sayang kamu</p>
+    <div class="card-actions">
+      <button class="card-btn" id="finale-btn-close" type="button">tutup yaa</button>
+      <button class="card-btn primary" id="finale-btn-replay" type="button">ulang efeknya</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // =========================================================================
+  // 1. CONSTANTS & MESSAGES (100% authentic casual lowercase Indonesian)
+  // =========================================================================
+  const STAR_MESSAGES = [
+    "binn, makasih bgt ya udah ada terus buat aku",
+    "asli deh, aku tuh syang bgt sama kamu, bneran ga tau hrs ngomong gmna lagii",
+    "klo capek atau lagi bete, istirahat yaa. jgn dipaksa",
+    "jgn lupa makan sama minum yg cukup, aku gamau kamu sakitt",
+    "hal yg biasa aja berasa seru bgt klo bareng kamu hehe",
+    "klo lagi kangen, buka ini aja lagi yaa kapanpun",
+    "maaf ya klo aku kadang suka ngeselin, tapi aku itu tandanya aku cinta bgt sama kamu",
+    "stay terus sama aku yaa binnn, i love u"
+  ];
+
+  const AMBIENT_CAPTIONS = [
+    "geser layarnya buat muterin galaksinya yaa",
+    "tap bintang yg gede buat baca pesannya hehe",
+    "jgn lupa senyum hari ini yaa binn...",
+    "i love u 3000"
+  ];
+
+  const ORBIT_TEXT = "binnnn • i really love u • ";
+  const PARTICLE_COUNT = 3800;
+
+  // =========================================================================
+  // 2. CANVAS & DPR SETUP (Silky 60fps on mobile)
+  // =========================================================================
+  const canvas = document.getElementById("universe-canvas");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  let W = window.innerWidth;
+  let H = window.innerHeight;
+  let DPR = 1;
+
+  function resizeCanvas() {
+    const vv = window.visualViewport;
+    W = Math.round(vv ? vv.width : window.innerWidth);
+    H = Math.round(vv ? vv.height : window.innerHeight);
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width = `${W}px`;
+    canvas.style.height = `${H}px`;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    buildBackdropStars();
+  }
+
+  // =========================================================================
+  // 3. PRE-RENDERED RADIAL GLOW SPRITES (Zero per-particle shadowBlur)
+  // =========================================================================
+  const SPRITE_COLORS = [
+    { core: "#fff7fb", mid: "rgba(255, 166, 206, 0.72)", outer: "rgba(255, 108, 172, 0)" }, // 0 rose-pink
+    { core: "#fff9f0", mid: "rgba(255, 204, 168, 0.72)", outer: "rgba(245, 148, 118, 0)" }, // 1 blush-gold
+    { core: "#fffdf4", mid: "rgba(255, 228, 178, 0.72)", outer: "rgba(242, 198, 128, 0)" }, // 2 champagne
+    { core: "#f8f4ff", mid: "rgba(204, 182, 255, 0.70)", outer: "rgba(154, 122, 240, 0)" }, // 3 lavender
+    { core: "#ffffff", mid: "rgba(218, 236, 255, 0.72)", outer: "rgba(158, 202, 255, 0)" }, // 4 ice-white
+    { core: "#fff2f8", mid: "rgba(255, 118, 176, 0.76)", outer: "rgba(220, 62, 134, 0)" }   // 5 magenta-pink
+  ];
+
+  const sprites = SPRITE_COLORS.map((c) => {
+    const s = 48;
+    const off = document.createElement("canvas");
+    off.width = s;
+    off.height = s;
+    const octx = off.getContext("2d");
+    const g = octx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    g.addColorStop(0.0, c.core);
+    g.addColorStop(0.24, c.mid);
+    g.addColorStop(0.62, c.mid.replace(/0\.7\d/, "0.18"));
+    g.addColorStop(1.0, c.outer);
+    octx.fillStyle = g;
+    octx.fillRect(0, 0, s, s);
+    return off;
+  });
+
+  // =========================================================================
+  // 4. BACKDROP STARFIELD & SHOOTING STARS
+  // =========================================================================
+  let bgStarsFar = [];
+  let bgStarsMid = [];
+  let meteors = [];
+
+  function buildBackdropStars() {
+    bgStarsFar = [];
+    bgStarsMid = [];
+    const farCount = Math.min(180, Math.round((W * H) / 4800));
+    const midCount = Math.min(60, Math.round((W * H) / 14000));
+    const tints = ["#dceaff", "#ffe8c8", "#ffd4e5", "#e8ddff"];
+
+    for (let i = 0; i < farCount; i++) {
+      bgStarsFar.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 0.5 + Math.random() * 0.9,
+        phase: Math.random() * Math.PI * 2,
+        spd: 0.6 + Math.random() * 1.4,
+        alpha: 0.25 + Math.random() * 0.55
+      });
+    }
+    for (let i = 0; i < midCount; i++) {
+      bgStarsMid.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 1.0 + Math.random() * 1.2,
+        phase: Math.random() * Math.PI * 2,
+        spd: 0.8 + Math.random() * 1.6,
+        alpha: 0.4 + Math.random() * 0.5,
+        color: tints[Math.floor(Math.random() * tints.length)]
+      });
+    }
+  }
+
+  function spawnMeteor(fastShower = false) {
+    const startX = Math.random() * W * 1.15;
+    const startY = Math.random() * H * (fastShower ? 0.55 : 0.35);
+    const angle = 0.48 + Math.random() * 0.25;
+    const speed = (fastShower ? 520 : 340) + Math.random() * 200;
+    meteors.push({
+      x: startX,
+      y: startY,
+      vx: -Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      len: (fastShower ? 110 : 75) + Math.random() * 65,
+      life: 1.0,
+      decay: 0.85 + Math.random() * 0.45,
+      color: Math.random() > 0.45 ? "#ffd4e5" : "#ffe6bd"
+    });
+  }
+
+  // =========================================================================
+  // 5. 3D PARTICLE SYSTEM & 4+1 MORPHING FORMATIONS
+  // =========================================================================
+  const px = new Float32Array(PARTICLE_COUNT);
+  const py = new Float32Array(PARTICLE_COUNT);
+  const pz = new Float32Array(PARTICLE_COUNT);
+  const vx = new Float32Array(PARTICLE_COUNT);
+  const vy = new Float32Array(PARTICLE_COUNT);
+  const vz = new Float32Array(PARTICLE_COUNT);
+
+  const tx = new Float32Array(PARTICLE_COUNT);
+  const ty = new Float32Array(PARTICLE_COUNT);
+  const tz = new Float32Array(PARTICLE_COUNT);
+
+  const pSize = new Float32Array(PARTICLE_COUNT);
+  const pColor = new Uint8Array(PARTICLE_COUNT);
+  const pSeed = new Float32Array(PARTICLE_COUNT);
+
+  // Target coordinate banks for instant smooth morphing
+  const banks = {
+    galaksi: { x: new Float32Array(PARTICLE_COUNT), y: new Float32Array(PARTICLE_COUNT), z: new Float32Array(PARTICLE_COUNT), c: new Uint8Array(PARTICLE_COUNT) },
+    love:    { x: new Float32Array(PARTICLE_COUNT), y: new Float32Array(PARTICLE_COUNT), z: new Float32Array(PARTICLE_COUNT), c: new Uint8Array(PARTICLE_COUNT) },
+    bina:    { x: new Float32Array(PARTICLE_COUNT), y: new Float32Array(PARTICLE_COUNT), z: new Float32Array(PARTICLE_COUNT), c: new Uint8Array(PARTICLE_COUNT) },
+    bintang: { x: new Float32Array(PARTICLE_COUNT), y: new Float32Array(PARTICLE_COUNT), z: new Float32Array(PARTICLE_COUNT), c: new Uint8Array(PARTICLE_COUNT) },
+    finale:  { x: new Float32Array(PARTICLE_COUNT), y: new Float32Array(PARTICLE_COUNT), z: new Float32Array(PARTICLE_COUNT), c: new Uint8Array(PARTICLE_COUNT) }
+  };
+
+  // 8 prominent pulsing Memory Stars
+  const memoryStars = [];
+  const openedStars = new Set();
+  const constellationLinks = [];
+
+  (function buildMemoryStars() {
+    const coords = [
+      [-125, -55, 65],
+      [118, -68, -32],
+      [-76, 62, -72],
+      [92, 54, 78],
+      [0, -108, 12],
+      [-148, 22, -18],
+      [142, 8, -48],
+      [14, 96, 52]
+    ];
+    for (let i = 0; i < 8; i++) {
+      memoryStars.push({
+        id: i,
+        x: coords[i][0],
+        y: coords[i][1],
+        z: coords[i][2],
+        sx: 0,
+        sy: 0,
+        sr: 0,
+        depth: 0,
+        phase: i * 0.9
+      });
+    }
+    const pairs = [
+      [0, 4], [4, 1], [0, 5], [5, 2], [2, 7], [7, 3], [3, 6], [6, 1], [4, 3], [2, 4], [7, 1]
+    ];
+    for (const [a, b] of pairs) constellationLinks.push([a, b]);
+  })();
+
+  // Offscreen text sampler for 3D-extruded stardust words
+  function sampleTextPoints(lines, fontSize, width, height) {
+    const off = document.createElement("canvas");
+    off.width = width;
+    off.height = height;
+    const octx = off.getContext("2d");
+    octx.clearRect(0, 0, width, height);
+    octx.fillStyle = "#ffffff";
+    octx.textAlign = "center";
+    octx.textBaseline = "middle";
+    octx.font = `800 ${fontSize}px system-ui, -apple-system, sans-serif`;
+
+    if (lines.length === 1) {
+      octx.fillText(lines[0], width / 2, height / 2);
+    } else {
+      const gap = fontSize * 1.12;
+      octx.fillText(lines[0], width / 2, height / 2 - gap * 0.48);
+      octx.fillText(lines[1], width / 2, height / 2 + gap * 0.48);
+    }
+
+    const data = octx.getImageData(0, 0, width, height).data;
+    const pts = [];
+    const step = 3;
+    for (let y = 0; y < height; y += step) {
+      for (let x = 0; x < width; x += step) {
+        if (data[(y * width + x) * 4 + 3] > 140) {
+          pts.push([x - width / 2, y - height / 2]);
+        }
+      }
+    }
+    return pts;
+  }
+
+  function buildAllFormations() {
+    // 1. GALAKSI (3D Saturnus core + tilted concentric stardust rings)
+    const gBank = banks.galaksi;
+    const coreCount = Math.floor(PARTICLE_COUNT * 0.36);
+    const tilt = 0.42;
+    const ct = Math.cos(tilt), st = Math.sin(tilt);
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      if (i < coreCount) {
+        const u = Math.random();
+        const v = Math.random();
+        const theta = u * Math.PI * 2;
+        const phi = Math.acos(2 * v - 1);
+        const r = (i < coreCount * 0.25 ? 28 : 56) * Math.cbrt(Math.random());
+        const cx = r * Math.sin(phi) * Math.cos(theta);
+        const cy = r * Math.cos(phi) * 0.88;
+        const cz = r * Math.sin(phi) * Math.sin(theta);
+        gBank.x[i] = cx;
+        gBank.y[i] = cy * ct - cz * st;
+        gBank.z[i] = cy * st + cz * ct;
+        gBank.c[i] = r < 26 ? 2 : (Math.random() > 0.42 ? 0 : 1);
+      } else {
+        // Multi-band concentric rings
+        const ringPick = Math.random();
+        let rad;
+        let col;
+        if (ringPick < 0.34) {
+          rad = 78 + Math.random() * 26;
+          col = 2; // champagne inner
+        } else if (ringPick < 0.72) {
+          rad = 112 + Math.random() * 44;
+          col = Math.random() > 0.35 ? 0 : 5; // rose-pink mid
+        } else {
+          rad = 160 + Math.random() * 52;
+          col = Math.random() > 0.4 ? 3 : 4; // lavender-white outer veil
+        }
+        const a = Math.random() * Math.PI * 2;
+        const thick = (Math.random() - 0.5) * (ringPick > 0.72 ? 16 : 6);
+        const rx = Math.cos(a) * rad;
+        const ry = thick;
+        const rz = Math.sin(a) * rad;
+        gBank.x[i] = rx;
+        gBank.y[i] = ry * ct - rz * st;
+        gBank.z[i] = ry * st + rz * ct;
+        gBank.c[i] = col;
+      }
+    }
+
+    // 2. LOVE (3D Volumetric Pulsing Heart)
+    const lBank = banks.love;
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      const t = Math.random() * Math.PI * 2;
+      const hx = 16 * Math.pow(Math.sin(t), 3);
+      const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      const fill = 0.25 + 0.75 * Math.pow(Math.random(), 0.36);
+      const depthEnvelope = Math.sin(Math.acos(Math.min(1, fill * 0.92)));
+      const hz = (Math.random() - 0.5) * 14 * depthEnvelope * 1.15;
+      const scale = 6.9;
+      lBank.x[i] = hx * fill * scale;
+      lBank.y[i] = (hy * fill - 1.5) * scale;
+      lBank.z[i] = hz * scale;
+      if (fill < 0.52) lBank.c[i] = 2; // golden glowing core
+      else if (Math.random() > 0.45) lBank.c[i] = 5; // magenta-pink
+      else lBank.c[i] = 0; // rose-pink
+    }
+
+    // 3. BINA (3D Extruded Stardust Text + Orbiting Halo)
+    const bBank = banks.bina;
+    const binaPts = sampleTextPoints(["bina"], 124, 380, 180);
+    const haloStart = Math.floor(PARTICLE_COUNT * 0.78);
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      if (i < haloStart && binaPts.length > 0) {
+        const pt = binaPts[i % binaPts.length];
+        bBank.x[i] = pt[0] * 0.86 + (Math.random() - 0.5) * 2.2;
+        bBank.y[i] = pt[1] * 0.86 + (Math.random() - 0.5) * 2.2;
+        bBank.z[i] = (Math.random() - 0.5) * 28;
+        bBank.c[i] = Math.random() > 0.35 ? 0 : (Math.random() > 0.5 ? 2 : 4);
+      } else {
+        const a = Math.random() * Math.PI * 2;
+        const rad = 148 + Math.random() * 64;
+        const rx = Math.cos(a) * rad;
+        const ry = (Math.random() - 0.5) * 14;
+        const rz = Math.sin(a) * rad * 0.65;
+        bBank.x[i] = rx;
+        bBank.y[i] = ry * 0.92 - rz * 0.39;
+        bBank.z[i] = ry * 0.39 + rz * 0.92;
+        bBank.c[i] = Math.random() > 0.5 ? 3 : 2;
+      }
+    }
+
+    // 4. BINTANG (Airy 3D Constellation Web)
+    const sBank = banks.bintang;
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      if (i < 900) {
+        // Cluster dust gently around the 8 memory stars
+        const m = memoryStars[i % memoryStars.length];
+        const r = 6 + Math.random() * 22;
+        const a = Math.random() * Math.PI * 2;
+        const b = Math.acos(2 * Math.random() - 1);
+        sBank.x[i] = m.x + r * Math.sin(b) * Math.cos(a);
+        sBank.y[i] = m.y + r * Math.cos(b);
+        sBank.z[i] = m.z + r * Math.sin(b) * Math.sin(a);
+        sBank.c[i] = Math.random() > 0.4 ? 2 : 0;
+      } else {
+        const r = 90 + Math.random() * 175;
+        const a = Math.random() * Math.PI * 2;
+        const b = Math.acos(2 * Math.random() - 1);
+        sBank.x[i] = r * Math.sin(b) * Math.cos(a);
+        sBank.y[i] = r * Math.cos(b) * 0.86;
+        sBank.z[i] = r * Math.sin(b) * Math.sin(a);
+        sBank.c[i] = Math.random() > 0.55 ? 3 : 4;
+      }
+    }
+
+    // 5. FINALE ("love u bina" framed by glowing heart sparks)
+    const fBank = banks.finale;
+    const fPts = sampleTextPoints(["love u", "bina"], 90, 380, 220);
+    const fHeartStart = Math.floor(PARTICLE_COUNT * 0.72);
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      if (i < fHeartStart && fPts.length > 0) {
+        const pt = fPts[i % fPts.length];
+        fBank.x[i] = pt[0] * 0.84 + (Math.random() - 0.5) * 1.8;
+        fBank.y[i] = pt[1] * 0.84 + (Math.random() - 0.5) * 1.8;
+        fBank.z[i] = (Math.random() - 0.5) * 26;
+        fBank.c[i] = Math.random() > 0.4 ? 5 : 2;
+      } else {
+        const t = Math.random() * Math.PI * 2;
+        const hx = 16 * Math.pow(Math.sin(t), 3) * 9.5;
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 9.5;
+        fBank.x[i] = hx + (Math.random() - 0.5) * 16;
+        fBank.y[i] = hy - 6 + (Math.random() - 0.5) * 16;
+        fBank.z[i] = (Math.random() - 0.5) * 44;
+        fBank.c[i] = Math.random() > 0.5 ? 0 : 2;
+      }
+    }
+
+    // Initialize particles in a soft swirling cloud before Big Bang
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const b = Math.acos(2 * Math.random() - 1);
+      const r = 40 + Math.random() * 140;
+      px[i] = r * Math.sin(b) * Math.cos(a);
+      py[i] = r * Math.cos(b);
+      pz[i] = r * Math.sin(b) * Math.sin(a);
+      pSize[i] = 2.0 + Math.random() * 3.4;
+      pSeed[i] = Math.random() * Math.PI * 2;
+      pColor[i] = gBank.c[i];
+      tx[i] = gBank.x[i];
+      ty[i] = gBank.y[i];
+      tz[i] = gBank.z[i];
+    }
+  }
+
+  let currentMode = "galaksi";
+  let swirlKick = 0;
+
+  function setFormation(mode, impulse = 0) {
+    currentMode = mode;
+    const bank = banks[mode] || banks.galaksi;
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      tx[i] = bank.x[i];
+      ty[i] = bank.y[i];
+      tz[i] = bank.z[i];
+      pColor[i] = bank.c[i];
+      if (impulse > 0) {
+        const len = Math.hypot(px[i], py[i], pz[i]) || 1;
+        vx[i] += (px[i] / len) * impulse * (0.4 + Math.random() * 0.8);
+        vy[i] += (py[i] / len) * impulse * (0.4 + Math.random() * 0.8);
+        vz[i] += (pz[i] / len) * impulse * (0.4 + Math.random() * 0.8);
+      }
+    }
+    swirlKick = 1.0;
+
+    document.querySelectorAll(".mode-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.mode === mode);
+    });
+    starCounterEl.classList.toggle("visible", started && mode === "bintang");
+  }
+
+  // Interactive tap ripples & heart spark bursts
+  const bursts = [];
+  const ripples = [];
+
+  function spawnTapBurst(x, y, color = "#ff9ec4", count = 18) {
+    ripples.push({ x, y, r: 6, alpha: 0.72, color });
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+      const spd = 45 + Math.random() * 95;
+      bursts.push({
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        life: 1.0,
+        decay: 1.1 + Math.random() * 0.7,
+        size: 1.8 + Math.random() * 2.2,
+        color: Math.random() > 0.4 ? color : "#ffe0ad"
+      });
+    }
+  }
+
+  // =========================================================================
+  // 6. ZERO-FILE WEB AUDIO API MUSIC BOX + COSMIC PAD
+  // =========================================================================
+  const SCALE = [261.63, 329.63, 392.0, 493.88, 523.25, 659.25, 783.99];
+  const PATTERN = [4, 5, 6, 4, 3, 5, 4, 2, 4, 6, 5, 3, 2, 4, 3, 1];
+
+  const audio = {
+    ctx: null,
+    master: null,
+    padGain: null,
+    enabled: false,
+    timer: null,
+    step: 0,
+
+    init() {
+      if (this.ctx) {
+        if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        return true;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0;
+      this.master.connect(this.ctx.destination);
+
+      // Soft warm ambient drone pad
+      this.padGain = this.ctx.createGain();
+      this.padGain.gain.value = 0.06;
+      const padOsc1 = this.ctx.createOscillator();
+      const padOsc2 = this.ctx.createOscillator();
+      padOsc1.type = "sine";
+      padOsc2.type = "triangle";
+      padOsc1.frequency.value = 130.81; // C3
+      padOsc2.frequency.value = 196.0;  // G3
+      const lpf = this.ctx.createBiquadFilter();
+      lpf.type = "lowpass";
+      lpf.frequency.value = 340;
+      padOsc1.connect(lpf);
+      padOsc2.connect(lpf);
+      lpf.connect(this.padGain);
+      this.padGain.connect(this.master);
+      padOsc1.start();
+      padOsc2.start();
+      return true;
+    },
+
+    bell(freq, vol = 0.12, dur = 2.0) {
+      if (!this.ctx || !this.master) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(this.master);
+      osc.start(now);
+      osc.stop(now + dur + 0.05);
+    },
+
+    chime() {
+      if (!this.enabled || !this.init()) return;
+      this.bell(SCALE[Math.floor(Math.random() * SCALE.length)] * 1.5, 0.09, 1.4);
+    },
+
+    setEnabled(on) {
+      if (!this.init()) return false;
+      this.enabled = Boolean(on);
+      const now = this.ctx.currentTime;
+      this.master.gain.cancelScheduledValues(now);
+      this.master.gain.setTargetAtTime(this.enabled ? 0.55 : 0.0, now, 0.25);
+
+      if (this.enabled && !this.timer) {
+        this.timer = setInterval(() => {
+          if (!this.enabled) return;
+          const note = SCALE[PATTERN[this.step % PATTERN.length]];
+          this.bell(note, 0.11, 2.2);
+          this.step++;
+        }, 780);
+      }
+      syncSoundIcons();
+      return this.enabled;
+    }
+  };
+
+  // =========================================================================
+  // 7. CAMERA ORBIT, PINCH ZOOM & INTERACTION
+  // =========================================================================
+  let yaw = 0.0;
+  let pitch = 0.18;
+  let velYaw = 0.0;
+  let velPitch = 0.0;
+  let camZoom = 1.0;
+
+  let dragging = false;
+  let moved = false;
+  let downX = 0, downY = 0;
+  let lastX = 0, lastY = 0;
+  let pinchDist0 = 0;
+  let pinchZoom0 = 1;
+  const activePointers = new Map();
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : (v > hi ? hi : v);
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    canvas.setPointerCapture(e.pointerId);
+    if (activePointers.size === 1) {
+      dragging = true;
+      moved = false;
+      downX = lastX = e.clientX;
+      downY = lastY = e.clientY;
+    } else if (activePointers.size === 2) {
+      const pts = Array.from(activePointers.values());
+      pinchDist0 = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      pinchZoom0 = camZoom;
+    }
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointers.size === 2) {
+      const pts = Array.from(activePointers.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinchDist0 > 10) {
+        camZoom = clamp(pinchZoom0 * (dist / pinchDist0), 0.58, 2.2);
+      }
+      moved = true;
+      return;
+    }
+
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 10) moved = true;
+    velYaw = dx * 0.0065;
+    velPitch = dy * 0.0055;
+    yaw += velYaw;
+    pitch = clamp(pitch + velPitch, -1.25, 1.25);
+    lastX = e.clientX;
+    lastY = e.clientY;
+  });
+
+  canvas.addEventListener("pointerup", (e) => {
+    activePointers.delete(e.pointerId);
+    if (activePointers.size === 0) {
+      dragging = false;
+      if (!moved && started) handleCanvasTap(e.clientX, e.clientY);
+    }
+  });
+
+  canvas.addEventListener("pointercancel", (e) => {
+    activePointers.delete(e.pointerId);
+    dragging = false;
+  });
+
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    camZoom = clamp(camZoom * (e.deltaY > 0 ? 0.92 : 1.09), 0.58, 2.2);
+  }, { passive: false });
+
+  function handleCanvasTap(x, y) {
+    // Check hit on any of the 8 memory stars
+    let hit = null;
+    let bestD = 32;
+    for (let i = 0; i < memoryStars.length; i++) {
+      const m = memoryStars[i];
+      const d = Math.hypot(x - m.sx, y - m.sy);
+      if (d < bestD && (currentMode === "bintang" || d < 22)) {
+        bestD = d;
+        hit = m;
+      }
+    }
+    if (hit) {
+      openStarMessage(hit.id);
+      spawnTapBurst(hit.sx, hit.sy, "#ffe0ad", 22);
+      audio.chime();
+      return;
+    }
+    spawnTapBurst(x, y, "#ff9ec4", 16);
+    audio.chime();
+  }
+
+  // =========================================================================
+  // 8. UI WIRING (Intro, Modes, Memory Star Cards, Finale)
+  // =========================================================================
+  let started = false;
+  let currentStarId = 0;
+  let finaleActive = false;
+
+  const introOverlay = document.getElementById("intro-overlay");
+  const btnOpen = document.getElementById("btn-open");
+  const topHud = document.getElementById("top-hud");
+  const modeDock = document.getElementById("mode-dock");
+  const starCounterEl = document.getElementById("star-counter");
+  const ambientCaption = document.getElementById("ambient-caption");
+
+  const btnMusic = document.getElementById("btn-music");
+  const iconSoundOn = document.getElementById("icon-sound-on");
+  const iconSoundOff = document.getElementById("icon-sound-off");
+  const btnFinale = document.getElementById("btn-finale");
+
+  const starModal = document.getElementById("star-modal");
+  const starModalTag = document.getElementById("star-modal-tag");
+  const starModalMsg = document.getElementById("star-modal-msg");
+  const starBtnClose = document.getElementById("star-btn-close");
+  const starBtnNext = document.getElementById("star-btn-next");
+
+  const finaleModal = document.getElementById("finale-modal");
+  const finaleBtnClose = document.getElementById("finale-btn-close");
+  const finaleBtnReplay = document.getElementById("finale-btn-replay");
+
+  function syncSoundIcons() {
+    iconSoundOn.style.display = audio.enabled ? "block" : "none";
+    iconSoundOff.style.display = audio.enabled ? "none" : "block";
+    btnMusic.classList.toggle("active", audio.enabled);
+  }
+
+  function updateStarCounter() {
+    starCounterEl.textContent = `${openedStars.size}/8 bintang kebuka`;
+  }
+
+  function openStarMessage(id) {
+    currentStarId = id;
+    openedStars.add(id);
+    updateStarCounter();
+    starModalTag.textContent = `bintang ${id + 1}/8`;
+    starModalMsg.textContent = STAR_MESSAGES[id];
+    starModal.classList.add("open");
+  }
+
+  function triggerFinale() {
+    finaleActive = true;
+    setFormation("finale", 6.5);
+    for (let i = 0; i < 10; i++) {
+      setTimeout(() => spawnMeteor(true), i * 160);
+    }
+    spawnTapBurst(W * 0.5, H * 0.5, "#ffe0ad", 34);
+    audio.chime();
+    setTimeout(() => {
+      finaleModal.classList.add("open");
+    }, 650);
+  }
+
+  btnOpen.addEventListener("click", () => {
+    started = true;
+    introOverlay.classList.add("hidden");
+    topHud.classList.add("visible");
+    modeDock.classList.add("visible");
+    ambientCaption.classList.add("visible");
+    audio.setEnabled(true);
+    setFormation("galaksi", 9.0);
+    spawnTapBurst(W * 0.5, H * 0.5, "#ffd4e5", 28);
+    startCaptionRotation();
+  });
+
+  btnMusic.addEventListener("click", () => {
+    audio.setEnabled(!audio.enabled);
+  });
+
+  btnFinale.addEventListener("click", () => {
+    if (!started) return;
+    triggerFinale();
+  });
+
+  document.querySelectorAll(".mode-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      finaleActive = false;
+      setFormation(btn.dataset.mode, 3.2);
+      audio.chime();
+    });
+  });
+
+  starBtnClose.addEventListener("click", () => {
+    starModal.classList.remove("open");
+    if (openedStars.size === 8 && !finaleActive) {
+      setTimeout(triggerFinale, 360);
+    }
+  });
+
+  starBtnNext.addEventListener("click", () => {
+    const nextId = (currentStarId + 1) % 8;
+    openStarMessage(nextId);
+    audio.chime();
+  });
+
+  finaleBtnClose.addEventListener("click", () => {
+    finaleModal.classList.remove("open");
+  });
+
+  finaleBtnReplay.addEventListener("click", () => {
+    finaleModal.classList.remove("open");
+    triggerFinale();
+  });
+
+  // Rotating subtle ambient captions
+  let capIdx = 0;
+  function startCaptionRotation() {
+    setInterval(() => {
+      ambientCaption.style.opacity = "0";
+      setTimeout(() => {
+        capIdx = (capIdx + 1) % AMBIENT_CAPTIONS.length;
+        ambientCaption.textContent = AMBIENT_CAPTIONS[capIdx];
+        if (started) ambientCaption.style.opacity = "1";
+      }, 520);
+    }, 4600);
+  }
+
+  // =========================================================================
+  // 9. MAIN 60FPS RENDER LOOP
+  // =========================================================================
+  let lastMs = performance.now();
+  let elapsed = 0;
+  let nextMeteor = 3.5;
+
+  function render(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastMs) / 1000));
+    lastMs = now;
+    elapsed += dt;
+
+    // Gentle auto-rotation & inertia damping
+    if (!dragging) {
+      yaw += velYaw;
+      pitch = clamp(pitch + velPitch, -1.25, 1.25);
+      velYaw *= Math.pow(0.06, dt);
+      velPitch *= Math.pow(0.06, dt);
+      const autoSpeed = currentMode === "bina" || currentMode === "finale" ? 0.08 : 0.16;
+      yaw += autoSpeed * dt;
+    }
+
+    // Cosmic sky gradient background
+    const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.48, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+    bgGrad.addColorStop(0.0, "#190c30");
+    bgGrad.addColorStop(0.45, "#0b061d");
+    bgGrad.addColorStop(1.0, "#03020a");
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle breathing nebula clouds
+    const nebAlpha = 0.09 + 0.03 * Math.sin(elapsed * 0.55);
+    const n1 = ctx.createRadialGradient(W * 0.28, H * 0.34, 10, W * 0.28, H * 0.34, W * 0.45);
+    n1.addColorStop(0, `rgba(255, 128, 178, ${nebAlpha})`);
+    n1.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = n1;
+    ctx.fillRect(0, 0, W, H);
+
+    const n2 = ctx.createRadialGradient(W * 0.74, H * 0.66, 10, W * 0.74, H * 0.66, W * 0.48);
+    n2.addColorStop(0, `rgba(148, 118, 255, ${nebAlpha * 0.9})`);
+    n2.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = n2;
+    ctx.fillRect(0, 0, W, H);
+
+    // Twinkling backdrop stars
+    for (let i = 0; i < bgStarsFar.length; i++) {
+      const s = bgStarsFar[i];
+      ctx.globalAlpha = s.alpha * (0.55 + 0.45 * Math.sin(elapsed * s.spd + s.phase));
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(s.x, s.y, s.r, s.r);
+    }
+    for (let i = 0; i < bgStarsMid.length; i++) {
+      const s = bgStarsMid[i];
+      ctx.globalAlpha = s.alpha * (0.5 + 0.5 * Math.sin(elapsed * s.spd + s.phase));
+      ctx.fillStyle = s.color;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Shooting stars
+    nextMeteor -= dt;
+    if (nextMeteor <= 0) {
+      spawnMeteor(false);
+      nextMeteor = 5 + Math.random() * 6;
+    }
+    for (let i = meteors.length - 1; i >= 0; i--) {
+      const m = meteors[i];
+      m.x += m.vx * dt;
+      m.y += m.vy * dt;
+      m.life -= m.decay * dt;
+      if (m.life <= 0) {
+        meteors.splice(i, 1);
+        continue;
+      }
+      const sp = Math.hypot(m.vx, m.vy) || 1;
+      const ex = m.x - (m.vx / sp) * m.len;
+      const ey = m.y - (m.vy / sp) * m.len;
+      const mg = ctx.createLinearGradient(m.x, m.y, ex, ey);
+      mg.addColorStop(0, m.color);
+      mg.addColorStop(1, "rgba(255, 220, 235, 0)");
+      ctx.strokeStyle = mg;
+      ctx.globalAlpha = m.life;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(m.x, m.y);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // 3D Camera projection matrices
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const fov = 420;
+    const baseScale = Math.min(W, H) / 410 * camZoom;
+    const halfW = W * 0.5;
+    const halfH = H * 0.49;
+
+    // Heartbeat breathing scale for 'love' & 'finale'
+    const beat = (currentMode === "love" || currentMode === "finale")
+      ? 1.0 + 0.055 * Math.pow(Math.max(0, Math.sin(elapsed * 3.1)), 3) + 0.025 * Math.sin(elapsed * 6.2)
+      : 1.0;
+
+    // Update & render 3,800 additive glowing particles
+    const spring = 0.068;
+    const damp = Math.pow(0.08, dt);
+    swirlKick *= Math.pow(0.15, dt);
+
+    ctx.globalCompositeOperation = "lighter";
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      const gx = tx[i] * beat;
+      const gy = ty[i] * beat;
+      const gz = tz[i] * beat;
+
+      vx[i] = (vx[i] + (gx - px[i]) * spring) * damp;
+      vy[i] = (vy[i] + (gy - py[i]) * spring) * damp;
+      vz[i] = (vz[i] + (gz - pz[i]) * spring) * damp;
+
+      px[i] += vx[i];
+      py[i] += vy[i];
+      pz[i] += vz[i];
+
+      // Subtle living micro-drift
+      const rx0 = px[i] + Math.sin(elapsed * 1.1 + pSeed[i]) * 0.9;
+      const ry0 = py[i] + Math.cos(elapsed * 0.9 + pSeed[i]) * 0.9;
+      const rz0 = pz[i];
+
+      // Rotate Y then X
+      const rx = rx0 * cy + rz0 * sy;
+      const rz1 = -rx0 * sy + rz0 * cy;
+      const ry = ry0 * cp - rz1 * sp;
+      const rz = ry0 * sp + rz1 * cp;
+
+      const zCam = fov + rz;
+      if (zCam < 45) continue;
+      const persp = fov / zCam;
+      const sx = halfW + rx * baseScale * persp;
+      const syPix = halfH + ry * baseScale * persp;
+
+      if (sx < -24 || sx > W + 24 || syPix < -24 || syPix > H + 24) continue;
+
+      const drawSize = pSize[i] * persp * (currentMode === "bina" || currentMode === "finale" ? 1.5 : 1.75);
+      const sprite = sprites[pColor[i]];
+      ctx.globalAlpha = Math.min(0.95, 0.35 + persp * 0.45);
+      ctx.drawImage(sprite, sx - drawSize, syPix - drawSize, drawSize * 2, drawSize * 2);
+    }
+
+    // Subtle orbiting text ring in 'galaksi' mode
+    if (currentMode === "galaksi") {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.font = `500 ${Math.max(9.5, Math.round(10.5 * baseScale))}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const chars = ORBIT_TEXT.split("");
+      const ringR = 205;
+      for (let i = 0; i < chars.length; i++) {
+        const a = (i / chars.length) * Math.PI * 2 + elapsed * 0.22;
+        const rx0 = Math.cos(a) * ringR;
+        const rz0 = Math.sin(a) * ringR;
+        const ry0 = -rz0 * 0.38;
+        const rx = rx0 * cy + rz0 * sy;
+        const rz1 = -rx0 * sy + rz0 * cy;
+        const ry = ry0 * cp - rz1 * sp;
+        const rz = ry0 * sp + rz1 * cp;
+        const zCam = fov + rz;
+        if (zCam < 60) continue;
+        const persp = fov / zCam;
+        ctx.fillStyle = `rgba(255, 224, 236, ${Math.max(0.08, Math.min(0.45, persp * 0.36))})`;
+        ctx.fillText(chars[i], halfW + rx * baseScale * persp, halfH + ry * baseScale * persp);
+      }
+    }
+
+    // Project 8 prominent Memory Stars
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = 0; i < memoryStars.length; i++) {
+      const m = memoryStars[i];
+      const rx = m.x * cy + m.z * sy;
+      const rz1 = -m.x * sy + m.z * cy;
+      const ry = m.y * cp - rz1 * sp;
+      const rz = m.y * sp + rz1 * cp;
+      const zCam = fov + rz;
+      const persp = zCam > 40 ? fov / zCam : 0.1;
+      m.sx = halfW + rx * baseScale * persp;
+      m.sy = halfH + ry * baseScale * persp;
+      m.sr = (currentMode === "bintang" ? 13 : 6.5) * persp;
+      m.depth = zCam;
+    }
+
+    // Constellation lines in 'bintang' mode
+    if (currentMode === "bintang") {
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = "rgba(255, 206, 228, 0.34)";
+      ctx.lineWidth = 1.25;
+      for (const [a, b] of constellationLinks) {
+        const ma = memoryStars[a], mb = memoryStars[b];
+        ctx.beginPath();
+        ctx.moveTo(ma.sx, ma.sy);
+        ctx.lineTo(mb.sx, mb.sy);
+        ctx.stroke();
+      }
+    }
+
+    // Draw the 8 pulsing Memory Stars (always tappable, highlighted in 'bintang')
+    for (let i = 0; i < memoryStars.length; i++) {
+      const m = memoryStars[i];
+      const pulse = 0.85 + 0.3 * Math.sin(elapsed * 3.2 + m.phase);
+      const isOpened = openedStars.has(m.id);
+      const sprite = sprites[isOpened ? 0 : 2];
+      const size = m.sr * pulse * 2.0;
+      ctx.globalAlpha = currentMode === "bintang" ? 0.98 : 0.55;
+      ctx.drawImage(sprite, m.sx - size, m.sy - size, size * 2, size * 2);
+
+      if (currentMode === "bintang") {
+        ctx.globalCompositeOperation = "source-over";
+        ctx.fillStyle = "rgba(255, 248, 232, 0.9)";
+        ctx.font = "600 10px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(isOpened ? "✓" : String(m.id + 1), m.sx, m.sy);
+        ctx.globalCompositeOperation = "lighter";
+      }
+    }
+
+    // Tap ripples & sparks
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += 110 * dt;
+      rp.alpha -= 1.3 * dt;
+      if (rp.alpha <= 0) {
+        ripples.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = rp.alpha;
+      ctx.strokeStyle = rp.color;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      const b = bursts[i];
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.vx *= Math.pow(0.18, dt);
+      b.vy *= Math.pow(0.18, dt);
+      b.life -= b.decay * dt;
+      if (b.life <= 0) {
+        bursts.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = b.life;
+      ctx.fillStyle = b.color;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+    requestAnimationFrame(render);
+  }
+
+  // Bootstrap
+  window.addEventListener("resize", resizeCanvas);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+  buildAllFormations();
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
